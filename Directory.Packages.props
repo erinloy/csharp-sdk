@@ -1,6 +1,9 @@
 <Project>
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <!-- A pin below binds a transitive reference too: Microsoft.Extensions.AI.Abstractions 10.8.3 brings System.Text.Json 10.0.10 on
+         net8.0/net9.0 (GHSA-jhxf-6qff-p2jg), and only an applied pin lifts it. -->
+    <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
     <System8Version>8.0.29</System8Version>
     <System9Version>9.0.18</System9Version>
     <System10Version>10.0.16</System10Version>
@@ -17,6 +20,12 @@
     <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="$(System10Version)" />
   </ItemGroup>
 
+  <!-- System.Text.Json for every target below .NET 10 (in the box on net10.0): netstandard2.0 references it, net8.0/net9.0 get it
+       transitively, and the transitive pin above holds them all at the patched version. -->
+  <ItemGroup Condition="!$([MSBuild]::IsTargetFrameworkCompatible($(TargetFramework), 'net10.0'))">
+    <PackageVersion Include="System.Text.Json" Version="$(System10Version)" />
+  </ItemGroup>
+
   <!-- Product dependencies < .NET 10 -->
   <ItemGroup Condition="!$([MSBuild]::IsTargetFrameworkCompatible($(TargetFramework), 'net10.0'))">
     <PackageVersion Include="System.Net.ServerSentEvents" Version="$(System10Version)" />
@@ -28,7 +37,6 @@
     <PackageVersion Include="System.Collections.Immutable" Version="$(System10Version)" />
     <PackageVersion Include="System.Diagnostics.DiagnosticSource" Version="$(System10Version)" />
     <PackageVersion Include="System.IO.Pipelines" Version="$(System10Version)" />
-    <PackageVersion Include="System.Text.Json" Version="$(System10Version)" />
     <PackageVersion Include="System.Threading.Channels" Version="$(System10Version)" />
   </ItemGroup>
 
